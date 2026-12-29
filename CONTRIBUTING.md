@@ -33,6 +33,8 @@ node tests/browser.cjs all
 
 ## 资源
 
+家长手册的源文件为 `docs/GUIDE.md`。修改后执行 `node tools/guide.cjs` 生成可双击阅读的 `GUIDE.html`。打包前会检查两份说明一致，并核对离线链接和插图是否已包含。
+
 运行 `node tools/icons.cjs` 重建项目自绘窗口标志和 Windows 图标。若需更新域名数据，使用 `node tools/suffixes.cjs <本机上游文件路径>` 并核对 [第三方说明](THIRD_PARTY.md)。运行时不从远端下载脚本、列表或图片。
 
 ## 发布准备

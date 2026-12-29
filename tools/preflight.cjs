@@ -8,9 +8,10 @@ const app=[
   ...['catalog','engine','flow','import','store','suffixes','trial','view','wire'].map(x=>'lib/'+x+'.js')
 ].map(f=>'app/'+f);
 const userFiles=[...app,'START.txt','LICENSE','THIRD_PARTY.md','third_party/MPL-2.0.txt','SECURITY.md',
-  'docs/GUIDE.md','docs/VALIDATION.md','CHANGELOG.md'];
+  'docs/GUIDE.md','docs/roles.png','docs/access-test.png','docs/site-group.png','GUIDE.html',
+  'docs/VALIDATION.md','CHANGELOG.md'];
 const source=[...userFiles,'README.md','CONTRIBUTING.md','docs/preview.png','.gitignore','.gitattributes','package.json','package-lock.json',
-  'tests/browser.cjs','tests/core.test.cjs','tools/icons.cjs','tools/suffixes.cjs','tools/preflight.cjs','tools/release.ps1'];
+  'tests/browser.cjs','tests/core.test.cjs','tools/icons.cjs','tools/suffixes.cjs','tools/preflight.cjs','tools/guide.cjs','tools/release.ps1'];
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const sensitive=[
   /(?:file:\/\/\/)?[a-z]:[\\/]Users[\\/][^\\/:*?"<>|\r\n]+[\\/]/i,
@@ -54,5 +55,11 @@ assert.deepEqual(manifest.permissions,['declarativeNetRequest','alarms']);
 assert.deepEqual(manifest.optional_permissions,['webNavigation']);
 assert(!manifest.host_permissions&&!manifest.content_scripts);
 assert.equal(new Set(source).size,source.length);
+assert.equal(read('GUIDE.html').replaceAll('\r\n','\n'),require('./guide.cjs').render(),'Regenerate GUIDE.html with node tools/guide.cjs');
+for(const hit of read('GUIDE.html').matchAll(/(?:href|src)="([^"]+)"/g)){
+  const path=hit[1];
+  if(path.startsWith('#')||path.startsWith('https://'))continue;
+  assert(userFiles.includes(path),'Guide resource is missing from the pilot package: '+path);
+}
 if(process.argv.includes('--manifest'))process.stdout.write(JSON.stringify({version,userFiles,source}));
 else console.log('Preflight OK. Version '+version+', '+userFiles.length+' pilot files, '+source.length+' source files.');
